@@ -1,138 +1,111 @@
-const sidebar = document.querySelector("#sidebar");
-const mobileMenu = document.querySelector("#mobile-menu");
-const promptInput = document.querySelector("#prompt");
-const generateButton = document.querySelector("#generate-button");
-const generationModal = document.querySelector("#generation-modal");
-const generationPreview = document.querySelector("#generation-preview");
-const generationStatus = document.querySelector("#generation-status");
-const toast = document.querySelector("#toast");
+const menuToggle = document.querySelector(".menu-toggle");
+const siteNav = document.querySelector("#site-nav");
 
-mobileMenu.addEventListener("click", () => {
-  const open = sidebar.classList.toggle("is-open");
-  mobileMenu.setAttribute("aria-expanded", String(open));
+menuToggle.addEventListener("click", () => {
+  const expanded = menuToggle.getAttribute("aria-expanded") === "true";
+  menuToggle.setAttribute("aria-expanded", String(!expanded));
+  menuToggle.setAttribute("aria-label", expanded ? "Open navigation" : "Close navigation");
+  siteNav.classList.toggle("is-open", !expanded);
 });
 
-document.querySelectorAll(".nav-item[data-view]").forEach((button) => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".nav-item[data-view]").forEach((item) => {
-      item.classList.remove("active");
-      item.setAttribute("aria-pressed", "false");
-    });
-    button.classList.add("active");
-    button.setAttribute("aria-pressed", "true");
-
-    const createView = document.querySelector("#create-view");
-    const libraryView = document.querySelector("#library-view");
-    const isCreate = button.dataset.view === "create";
-    createView.hidden = !isCreate;
-    libraryView.hidden = isCreate;
-    sidebar.classList.remove("is-open");
+siteNav.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation");
+    siteNav.classList.remove("is-open");
   });
 });
 
-document.querySelectorAll(".mode-tab").forEach((tab) => {
-  tab.addEventListener("click", () => {
-    document.querySelectorAll(".mode-tab").forEach((item) => {
-      item.classList.remove("active");
-      item.setAttribute("aria-selected", "false");
-    });
-    tab.classList.add("active");
-    tab.setAttribute("aria-selected", "true");
-  });
-});
+const filterButtons = document.querySelectorAll(".filter-button");
+const workCards = document.querySelectorAll(".work-card");
 
-document.querySelectorAll(".filter-button").forEach((button) => {
+filterButtons.forEach((button) => {
   button.addEventListener("click", () => {
-    document.querySelectorAll(".filter-button").forEach((item) => item.classList.remove("active"));
-    button.classList.add("active");
     const filter = button.dataset.filter;
-    document.querySelectorAll(".creation-card").forEach((card) => {
-      card.hidden = filter !== "all" && card.dataset.type !== filter;
+    filterButtons.forEach((item) => {
+      const active = item === button;
+      item.classList.toggle("is-active", active);
+      item.setAttribute("aria-pressed", String(active));
+    });
+    workCards.forEach((card) => {
+      card.hidden = filter !== "all" && card.dataset.category !== filter;
     });
   });
 });
 
-document.querySelectorAll(".favorite").forEach((button) => {
-  button.addEventListener("click", () => {
-    button.classList.toggle("is-favorite");
-    button.textContent = button.classList.contains("is-favorite") ? "♥" : "♡";
+const workDialog = document.querySelector(".work-dialog");
+const dialogImage = workDialog.querySelector(".dialog-image");
+const dialogTitle = workDialog.querySelector("#dialog-title");
+const dialogDescription = workDialog.querySelector(".dialog-description");
+
+workCards.forEach((card) => {
+  card.addEventListener("click", () => {
+    const image = card.querySelector("img");
+    dialogImage.src = card.dataset.image;
+    dialogImage.alt = image.alt;
+    dialogTitle.textContent = card.dataset.title;
+    dialogDescription.textContent = card.dataset.description;
+    workDialog.showModal();
   });
 });
 
-function showToast(message) {
-  toast.textContent = message;
-  toast.classList.add("show");
-  window.setTimeout(() => toast.classList.remove("show"), 2200);
+workDialog.querySelector(".dialog-close").addEventListener("click", () => {
+  workDialog.close();
+});
+
+workDialog.addEventListener("click", (event) => {
+  if (event.target === workDialog) workDialog.close();
+});
+
+const enquiryForm = document.querySelector("#enquiry-form");
+const formFeedback = document.querySelector("#form-feedback");
+
+enquiryForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  if (!enquiryForm.reportValidity()) return;
+
+  const fields = new FormData(enquiryForm);
+  const subject = `Project enquiry — ${fields.get("name")}`;
+  const message = [
+    `Name: ${fields.get("name")}`,
+    `Email: ${fields.get("email")}`,
+    `Contact number: ${fields.get("phone") || "Not provided"}`,
+    `Company / brand: ${fields.get("company") || "Not provided"}`,
+    `Service required: ${fields.get("service")}`,
+    `Estimated budget: ${fields.get("budget") || "Not provided"}`,
+    `Project timeline: ${fields.get("timeline") || "Not provided"}`,
+    `Reference link: ${fields.get("reference") || "Not provided"}`,
+    "",
+    "Project description:",
+    fields.get("description"),
+  ].join("\n");
+  const mailto = `mailto:alexaristo0@outlook.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`;
+
+  formFeedback.textContent = "Your email app should open with the enquiry prepared. It has not been sent yet — review the message and press Send in your email app.";
+  window.location.href = mailto;
+});
+
+if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const revealTargets = document.querySelectorAll(
+    ".about-layout, .principles, .section-heading-row, .service-item, .work-card, .process-list li, .impact-list, .contact-layout"
+  );
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+
+  revealTargets.forEach((target) => {
+    target.setAttribute("data-reveal", "");
+    revealObserver.observe(target);
+  });
 }
 
-document.querySelector("#enhance-button").addEventListener("click", () => {
-  const current = promptInput.value.trim();
-  promptInput.value = current
-    ? `${current}, cinematic composition, dramatic natural light, highly detailed, 8k`
-    : "A cinematic surreal world, dramatic natural light, highly detailed, 8k";
-  promptInput.focus();
-  showToast("Prompt enhanced");
-});
-
-document.querySelector("#attach-button").addEventListener("click", () => {
-  document.querySelector("#reference-input").click();
-});
-
-document.querySelector("#reference-input").addEventListener("change", (event) => {
-  if (event.target.files.length) showToast(`${event.target.files[0].name} added as reference`);
-});
-
-const options = {
-  "style-button": ["Cinematic", "Photoreal", "Illustration", "3D Render"],
-  "ratio-button": ["16:9", "1:1", "4:5", "9:16"],
-  "quality-button": ["High", "Ultra", "Fast"],
-};
-
-Object.entries(options).forEach(([id, values]) => {
-  const button = document.querySelector(`#${id}`);
-  const value = button.querySelector("strong");
-  button.addEventListener("click", () => {
-    const current = values.indexOf(value.textContent);
-    value.textContent = values[(current + 1) % values.length];
-  });
-});
-
-generateButton.addEventListener("click", () => {
-  const prompt = promptInput.value.trim();
-  if (!prompt) {
-    promptInput.focus();
-    showToast("Describe an idea to begin");
-    return;
-  }
-
-  generationModal.hidden = false;
-  generationPreview.className = "generation-preview";
-  generationPreview.innerHTML = "<span>✦</span>";
-  generationStatus.textContent = "Generating...";
-  generateButton.disabled = true;
-
-  window.setTimeout(() => {
-    generationPreview.className = "generation-preview is-done";
-    generationPreview.style.backgroundImage = 'url("assets/cosmic-silence.svg")';
-    generationStatus.textContent = "Your creation is ready";
-    generateButton.disabled = false;
-  }, 1800);
-});
-
-document.querySelector("#modal-close").addEventListener("click", () => {
-  generationModal.hidden = true;
-});
-
-generationModal.addEventListener("click", (event) => {
-  if (event.target === generationModal) generationModal.hidden = true;
-});
-
 document.addEventListener("keydown", (event) => {
-  if ((event.metaKey || event.ctrlKey) && event.key === "Enter") generateButton.click();
-  if (event.key === "Escape") {
-    generationModal.hidden = true;
-    sidebar.classList.remove("is-open");
-  }
+  if (event.key !== "Escape") return;
+  menuToggle.setAttribute("aria-expanded", "false");
+  menuToggle.setAttribute("aria-label", "Open navigation");
+  siteNav.classList.remove("is-open");
 });
-
-document.querySelector("#help-button").addEventListener("click", () => showToast("Help center opening soon"));
