@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700">
+  <defs><linearGradient id="room" x2="1" y2="1"><stop stop-color="#dfd9c9"/><stop offset=".7" stop-color="#a69d8c"/><stop offset="1" stop-color="#55564f"/></linearGradient></defs>
+  <rect width="700" height="700" fill="url(#room)"/>
+  <path d="M0 0h700L430 700H0Z" fill="#cbc4b4"/>
+  <path d="m700 0-270 700H700Z" fill="#777868"/>
+  <path d="M200 700V310l260-120v510Z" fill="#e8e3d7"/>
+  <ellipse cx="460" cy="590" rx="150" ry="42" fill="#65685d" opacity=".5"/>
+  <rect x="520" y="430" width="12" height="270" fill="#4e5149"/>
+</svg>
